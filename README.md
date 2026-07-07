@@ -143,3 +143,50 @@ ORM
 ## Apply Migration
 add-migration dbinit
 Update-Database
+
+
+## 1. HomeController
+
+Implemented the following actions:
+
+- Login (GET & POST)
+- Logout
+- AccessDenied
+
+## 2. Controller
+
+Created ProjectController.
+Created DashboardController.
+Created HomeController
+
+## 3. IService
+
+Created IProjectService
+Created IUserService
+
+## 4. Service
+
+Implemented IProjectService.
+Implemented IUserService.
+
+## 5. Dependency Injection Registration
+
+Registered services inside Program.cs.
+
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+
+# Project Structure
+
+Controllers
+│
+├── HomeController
+├── DashboardController
+└── ProjectController
+
+Services
+│
+├── IUserService
+├── UserService
+├── IProjectService
+└── ProjectService
