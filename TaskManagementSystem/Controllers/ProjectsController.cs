@@ -8,6 +8,7 @@ using TaskManagementSystem.ViewModels;
 namespace TaskManagementSystem.Controllers
 {
     [Authorize(Roles = "Admin")]
+
     public class ProjectsController : Controller
     {
         private readonly IProjectService _projectService;

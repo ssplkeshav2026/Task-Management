@@ -190,3 +190,32 @@ Services
 ├── UserService
 ├── IProjectService
 └── ProjectService
+
+
+
+
+# Controllers
+Created TasksController.
+
+
+## IService
+Created ITaskService
+
+## Service
+Implemented ITaskService.
+
+# DbSeeder
+Add Member
+
+##  Dependency Injection Registration
+
+Registered services inside Program.cs.
+
+builder.Services.AddScoped<ITaskService, TaskService>();
+
+#Views
+
+   Views
+    └── Home
+        ├── Login.cshtml
+        └── Register.cshtml

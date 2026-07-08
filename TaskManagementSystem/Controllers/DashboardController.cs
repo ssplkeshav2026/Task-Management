@@ -14,7 +14,10 @@ namespace TaskManagementSystem.Controllers
         public IActionResult Index()
         {
             if (User.IsInRole("Admin"))
+            {
                 return RedirectToAction("Index", "Projects");
+
+            }
 
             return RedirectToAction("MyTasks", "Tasks");
         }

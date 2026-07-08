@@ -56,6 +56,25 @@ namespace TaskManagementSystem.Data
                 await userManager.CreateAsync(memberUser,memberPassword);
                 await userManager.AddToRoleAsync(memberUser, "Member");
             }
+
+            var member2Email = "member2@gmail.com";
+            var member2Password = "Member@123";
+
+            var memberUser2 = await userManager.FindByEmailAsync(member2Email);
+
+            if(memberUser2 == null)
+            {
+                memberUser2 = new ApplicationUser
+                {
+                    FullName = "Member Two",
+                    UserName = member2Email,
+                    Email = member2Email,
+                    EmailConfirmed = true,
+                };
+
+                await userManager.CreateAsync(memberUser2,member2Password);
+                await userManager.AddToRoleAsync(memberUser2, "Member");
+            }
         }
     }
 }
