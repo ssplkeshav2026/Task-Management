@@ -1,0 +1,200 @@
+﻿@model TaskManagementSystem.Models.Project
+
+@{
+    ViewData["Title"] = "Project Details";
+}
+
+<style>
+
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .details-card {
+        width: 90%;
+        max-width: 950px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+        padding: 35px;
+    }
+
+        .details-card h2 {
+            color: #2563eb;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+    .project-info {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        row-gap: 18px;
+        margin-bottom: 35px;
+    }
+
+        .project-info label {
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .project-info span {
+            color: #555;
+        }
+
+    .section-title {
+        color: #2563eb;
+        margin-bottom: 15px;
+        border-left: 5px solid #2563eb;
+        padding-left: 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    thead {
+        background: #2563eb;
+        color: white;
+    }
+
+    th {
+        padding: 14px;
+        text-align: left;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        color: white;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .todo {
+        background: #dc2626;
+    }
+
+    .progress {
+        background: #f59e0b;
+    }
+
+    .done {
+        background: #16a34a;
+    }
+
+    .no-task {
+        text-align: center;
+        padding: 20px;
+        color: gray;
+        font-size: 17px;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 30px;
+        background: #6b7280;
+        color: white;
+        text-decoration: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        transition: .3s;
+    }
+
+        .back-btn:hover {
+            background: #4b5563;
+            color: white;
+        }
+
+</style>
+
+<div class="details-card">
+
+    <h2>Project Details</h2>
+
+    <div class="project-info">
+
+        <label>Project Name</label>
+        <span>@Model.Name</span>
+
+        <label>Description</label>
+        <span>@Model.Description</span>
+
+        <label>Created By</label>
+        <span>@Model.CreatedByUser?.FullName</span>
+
+        <label>Total Tasks</label>
+        <span>@Model.Tasks.Count</span>
+
+    </div>
+
+    <h3 class="section-title">
+        Tasks Assigned in this Project
+    </h3>
+
+    @if (Model.Tasks.Any())
+    {
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Task Title</th>
+                    <th>Assigned To</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var task in Model.Tasks)
+                {
+                    <tr>
+
+                        <td>@task.Title</td>
+                        <td>@task.AssignedToUser?.FullName</td>
+
+                        <td>
+
+                            @if (task.Status.ToString() == "ToDo")
+                            {
+                                <span class="status todo">To Do</span>
+                            }
+                            else if (task.Status.ToString() == "InProgress")
+                            {
+                                <span class="status progress">In Progress</span>
+                            }
+                            else
+                            {
+                                <span class="status done">Done</span>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    }
+    else
+    {
+        <div class="no-task">No Tasks Assigned Yet.</div>
+    }
+
+    <a asp-action="Index" class="back-btn">Back to Projects</a>
+
+</div>

@@ -1,0 +1,192 @@
+﻿@model List<TaskManagementSystem.Models.ProjectTask>
+@using TaskManagementSystem.Models
+
+@{
+    ViewData["Title"] = "My Tasks";
+}
+
+<style>
+
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .page-header {
+        width: 95%;
+        margin: 30px auto;
+    }
+
+        .page-header h2 {
+            color: #2563eb;
+            margin: 0;
+            font-size: 32px;
+        }
+
+    .task-card {
+        width: 95%;
+        margin: auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+        padding: 25px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #2563eb;
+        color: white;
+    }
+
+    th {
+        padding: 15px;
+        text-align: left;
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .status {
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .todo {
+        background: #dc2626;
+    }
+
+    .progress {
+        background: #f59e0b;
+    }
+
+    .done {
+        background: #16a34a;
+    }
+
+    .status-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .status-dropdown {
+        padding: 9px;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
+        width: 170px;
+    }
+
+    .update-btn {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+        .update-btn:hover {
+            background: #1d4ed8;
+        }
+
+    .empty {
+        text-align: center;
+        padding: 40px;
+        color: gray;
+        font-size: 18px;
+    }
+
+</style>
+
+<div class="page-header">
+    <h2>My Assigned Tasks</h2>
+</div>
+
+<div class="task-card">
+
+    @if (Model.Any())
+    {
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Project</th>
+                    <th>Description</th>
+                    <th>Current Status</th>
+                    <th width="280">Update Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td><strong>@item.Title</strong></td>
+                        <td>@item.Project?.Name</td>
+                        <td>@item.Description</td>
+
+                        <td>
+
+                            @if (item.Status == TaskProgressStatus.ToDo)
+                            {
+                                <span class="status todo">To Do</span>
+                            }
+                            else if (item.Status == TaskProgressStatus.InProgress)
+                            {
+                                <span class="status progress">In Progress</span>
+                            }
+                            else
+                            {
+                                <span class="status done">Done</span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <form asp-action="UpdateStatus" method="post" class="status-form">
+
+                                <input type="hidden" name="TaskId" value="@item.Id" />
+                                <select name="Status" asp-items="Html.GetEnumSelectList<TaskProgressStatus>()" class="status-dropdown"></select>
+                                <button type="submit" class="update-btn">Update</button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    }
+    else
+    {
+
+        <div class="empty">No Tasks Assigned Yet</div>
+
+    }
+
+</div>
