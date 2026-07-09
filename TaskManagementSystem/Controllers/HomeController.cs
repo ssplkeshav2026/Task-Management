@@ -18,88 +18,149 @@ namespace TaskManagementSystem.Controllers
         }
         public IActionResult Index()
         {
-            if (User.Identity != null && User.Identity.IsAuthenticated)
-                return RedirectToAction("Index", "Dashboard");
+            try
+            {
+                if (User.Identity != null && User.Identity.IsAuthenticated)
+                    return RedirectToAction("Index", "Dashboard");
 
-            return RedirectToAction("Login");
+                return RedirectToAction("Login");
+            }
+            catch
+            {
+                return RedirectToAction("Error");
+            }
         }
         [HttpGet]
         public IActionResult Register()
         {
-            return View();
+            try
+            {
+                return View();
+            }
+            catch
+            {
+                return RedirectToAction("Error");
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            if (!ModelState.IsValid)
+            try
+            {
+                if (!ModelState.IsValid)
+                    return View(model);
+
+                var user = new ApplicationUser
+                {
+                    FullName = model.FullName,
+                    UserName = model.Email,
+                    Email = model.Email,
+                    EmailConfirmed = true
+                };
+                var result = await _userManager.CreateAsync(user, model.Password);
+
+                if (result.Succeeded)
+                {
+                    await _userManager.AddToRoleAsync(user, "Member");
+                    return RedirectToAction("Index", "Dashboard");
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", "Register is failed");
+                }
                 return View(model);
-
-            var user = new ApplicationUser
-            {
-                FullName=model.FullName,
-                UserName=model.Email,
-                Email= model.Email,
-                EmailConfirmed=true
-            };
-            var result = await _userManager.CreateAsync(user, model.Password);
-
-            if(result.Succeeded)
-            {
-                await _userManager.AddToRoleAsync(user,"Member");
-                return RedirectToAction("Index","Dashboard");
             }
-
-            foreach(var error in result.Errors) 
+            catch(Exception e)
             {
-                ModelState.AddModelError("", "Register is failed");
+                ModelState.AddModelError("", "e.Message");
+                return View(model);
             }
-            return View(model);
+            
         }
 
         [HttpGet]
         public IActionResult Login()
         {
-            if (User.Identity != null && User.Identity.IsAuthenticated)
-                return RedirectToAction("Index", "Dashboard");
+            try
+            {
+                if (User.Identity != null && User.Identity.IsAuthenticated)
+                    return RedirectToAction("Index", "Dashboard");
 
-            return View();
+                return View();
+            }
+            catch
+            {
+                return RedirectToAction("Error");
+            }
         }
 
         [HttpPost]
 
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            if (!ModelState.IsValid)
+            try
+            {
+                if (!ModelState.IsValid)
+                    return View(model);
+
+                var result = await _signInManager.PasswordSignInAsync(
+                    model.Email,
+                    model.Password,
+                    false,
+                    false
+                    );
+
+                if (result.Succeeded)
+                    return RedirectToAction("Index", "Dashboard");
+
+                ModelState.AddModelError("", "Invalid email or password");
                 return View(model);
-
-            var result = await _signInManager.PasswordSignInAsync(
-                model.Email,
-                model.Password,
-                false,
-                false
-                );
-
-            if (result.Succeeded)
-                return RedirectToAction("Index", "Dashboard");
-
-            ModelState.AddModelError("","Invalid email or password");
-            return View(model);
+            }
+            catch(Exception e)
+            {
+                ModelState.AddModelError("", e.Message);
+                return View(model);
+            }
+           
         }
 
         public async Task<IActionResult> Logout()
         {
-            await _signInManager.SignOutAsync();
-            return RedirectToAction("Login");
+            try
+            {
+                await _signInManager.SignOutAsync();
+                return RedirectToAction("Login");
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error");
+            }
         }
 
         public IActionResult AccessDenied()
         {
-            return View();
+            try
+            {
+                return View();
+            }
+            catch
+            {
+                return RedirectToAction("Error");
+            }
         }
         public IActionResult Privacy()
         {
-            return View();
+
+            try
+            {
+                return View();
+            }
+            catch
+            {
+                return RedirectToAction("Error");
+            }
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

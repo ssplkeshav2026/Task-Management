@@ -1,0 +1,158 @@
+﻿@model TaskManagementSystem.ViewModels.TaskCreateViewModel
+@using TaskManagementSystem.Models
+
+@{
+    ViewData["Title"] = "Edit Task";
+}
+
+<style>
+
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .task-card {
+        width: 650px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+        padding: 35px;
+    }
+
+    .task-card h2 {
+        text-align: center;
+        color: #2563eb;
+        margin-bottom: 30px;
+        font-size: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: .3s;
+        box-sizing: border-box;
+    }
+
+     .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 8px rgba(37,99,235,.20);
+        outline: none;
+     }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .btn-group {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+    }
+
+    .update-btn,.cancel-btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .update-btn {
+        background: #f59e0b;
+    }
+
+    .update-btn:hover {
+        background: #d97706;
+    }
+
+    .cancel-btn {
+        background: #6b7280;
+    }
+
+    .cancel-btn:hover {
+       background: #4b5563;
+       color: white;
+    }
+
+    .validation-summary-errors {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+</style>
+
+<div class="task-card">
+
+    <h2>✏ Edit Task</h2>
+
+    <form asp-action="Edit" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All"></div>
+
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" class="form-control" placeholder="Enter Task Title" />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control" placeholder="Enter Task Description"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Project</label>
+            <select asp-for="ProjectId" asp-items="Model.Projects" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Assign To Member</label>
+            <select asp-for="AssignedToUserId" asp-items="Model.Members" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<TaskProgressStatus>()" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="DueDate"></label>
+            <input asp-for="DueDate" type="date" class="form-control" />
+
+            <span asp-validation-for="DueDate" class="text-danger"></span>
+
+        </div>
+
+        <div class="btn-group">
+            <a asp-action="Index" class="cancel-btn">Cancel</a>
+            <button type="submit" class="update-btn">Update Task</button>
+        </div>
+
+    </form>
+
+</div>

@@ -20,6 +20,10 @@ namespace TaskManagementSystem.ViewModels
         [Required]
         public string AssignedToUserId { get; set; }
 
+        [Required]
+        [DataType(DataType.Date)]
+        public DateTime DueDate { get; set; }
+
         public TaskProgressStatus Status { get; set; }
 
         public List<SelectListItem> Projects { get; set; } = new();

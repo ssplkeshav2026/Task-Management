@@ -219,3 +219,49 @@ builder.Services.AddScoped<ITaskService, TaskService>();
     └── Home
         ├── Login.cshtml
         └── Register.cshtml
+
+
+
+# Views Structure
+
+Views
+│
+├── Home
+│   └── AccessDenied.cshtml
+│
+├── Projects
+│   ├── Create.cshtml
+│   ├── Delete.cshtml
+│   ├── Details.cshtml
+│   ├── Edit.cshtml
+│   └── Index.cshtml
+│
+├── Tasks
+│   ├── Create.cshtml
+│   ├── Delete.cshtml
+│   ├── Edit.cshtml
+│   ├── Index.cshtml
+│   └── MyTasks.cshtml
+│
+├── Dashboard
+│   └── Members.cshtml
+│
+└── Shared
+    └── Layout.cshtml
+
+## Added navigation links in the Navbar
+
+- Dashboard
+- Projects
+- Tasks
+- Members
+-My Tasks
+-Login
+-Logout
+-Register
+
+## Added Exception handling and ModelState Error  in Contollers are:
+-HomeController
+-DashboardController
+-ProjectsController
+-TasksController

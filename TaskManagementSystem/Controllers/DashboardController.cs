@@ -13,20 +13,34 @@ namespace TaskManagementSystem.Controllers
         }
         public IActionResult Index()
         {
-            if (User.IsInRole("Admin"))
+            try
             {
-                return RedirectToAction("Index", "Projects");
+                if (User.IsInRole("Admin"))
+                {
+                    return RedirectToAction("Index", "Projects");
 
+                }
+
+                return RedirectToAction("MyTasks", "Tasks");
             }
-
-            return RedirectToAction("MyTasks", "Tasks");
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [Authorize(Roles ="Admin")]
         public async Task<IActionResult> Members()
         {
-           var members= await _userService.GetAllMemberAsync();
-            return View(members);
+            try
+            {
+                var members = await _userService.GetAllMemberAsync();
+                return View(members);
+            }
+            catch
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
     }

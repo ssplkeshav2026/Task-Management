@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using TaskManagementSystem.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -26,6 +30,35 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                        </li>
+                        <div style="margin-left:580px;">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Projects" asp-action="Index" class="btn btn-warning">Projects</a>
+                                <a asp-controller="Tasks" asp-action="Index" class="btn btn-info">Tasks</a>
+                                <a asp-controller="Dashboard" asp-action="Members" class="btn btn-primary">Members</a>
+                            }
+                            @if (User.IsInRole("Member"))
+                            {
+                                <a asp-controller="Tasks" asp-action="MyTasks" class="btn btn-secondary">My Tasks</a>
+                            }
+                        </div>
+                       
+                        <div>
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <span>@User.Identity.Name</span>
+                                <a asp-controller="Home" asp-action="Logout" class="btn btn-danger">Logout</a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Home" asp-action="Login" class="btn btn-primary">Login</a>
+                                <a asp-controller="Home" asp-action="Register" class="btn btn-success">Register</a>
+                            }
+                        </div>
+                    
                     </ul>
                 </div>
             </div>

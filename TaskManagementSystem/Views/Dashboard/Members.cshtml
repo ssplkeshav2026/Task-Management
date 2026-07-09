@@ -1,0 +1,189 @@
+﻿@model List<TaskManagementSystem.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Registered Members";
+}
+
+<style>
+
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .page-header {
+        width: 95%;
+        margin: 30px auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .page-header h2 {
+            color: #2563eb;
+            font-size: 32px;
+            margin: 0;
+        }
+
+    .member-count {
+        background: #2563eb;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+    .card {
+        width: 95%;
+        margin: auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+        padding: 25px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #2563eb;
+        color: white;
+    }
+
+    th {
+        padding: 15px;
+        text-align: left;
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: #2563eb;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .email {
+        color: #555;
+    }
+
+    .role {
+        background: #16a34a;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .btn-task {
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: .3s;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .btn-task:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+    .empty {
+        text-align: center;
+        padding: 40px;
+        color: gray;
+        font-size: 18px;
+    }
+
+</style>
+
+<div class="page-header">
+
+    <h2>Registered Members</h2>
+
+    <div class="member-count">
+        Total Members : @Model.Count
+    </div>
+
+</div>
+
+<div class="card">
+
+    @if (Model.Any())
+    {
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>User Id</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var user in Model)
+                {
+                    <tr>
+
+                        <td>
+                            <div class="user-info">
+                                <div class="avatar">@user.FullName.Substring(0, 1).ToUpper()</div>
+                                <strong>@user.FullName</strong>
+                            </div>
+                        </td>
+
+                        <td class="email">@user.Email</td>
+
+                        <td><span class="role">Member</span></td>
+
+                        <td>@user.Id</td>
+
+                        <td>
+                            <a asp-controller="Tasks" asp-action="Create" asp-route-userId="@user.Id" class="btn-task">Assign Task</a>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    }
+    else
+    {
+        <div class="empty">No Members Registered Yet</div>
+    }
+
+</div>

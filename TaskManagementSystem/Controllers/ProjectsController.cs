@@ -22,71 +22,121 @@ namespace TaskManagementSystem.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var projects = await _projectService.GetAllProjectsAsync();
-            return View(projects);
+            try
+            {
+                var projects = await _projectService.GetAllProjectsAsync();
+                return View(projects);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         public async Task<IActionResult> Details(int id)
         {
-            var project = await _projectService.GetProjectByIdAsync(id);
+            try
+            {
+                var project = await _projectService.GetProjectByIdAsync(id);
 
-            if (project == null)
-                return NotFound();
+                if (project == null)
+                    return NotFound();
 
-            return View(project);
+                return View(project);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            return View(new ProjectViewModel());
+            try
+            {
+                return View(new ProjectViewModel());
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(ProjectViewModel model)
         {
-            if (!ModelState.IsValid)
+            try
+            {
+                if (!ModelState.IsValid)
+                    return View(model);
+
+                var userId = _userManager.GetUserId(User);
+
+                await _projectService.CreateProjectAsync(model, userId);
+
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
                 return View(model);
-
-            var userId = _userManager.GetUserId(User);
-
-            await _projectService.CreateProjectAsync(model, userId);
-
-            return RedirectToAction("Index");
+            }
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var project = await _projectService.GetProjectByIdAsync(id);
-
-            if (project == null)
-                return NotFound();
-
-            var model = new ProjectViewModel
+            try
             {
-                Id = project.Id,
-                Name = project.Name,
-                Description = project.Description
-            };
+                var project = await _projectService.GetProjectByIdAsync(id);
 
-            return View(model);
+                if (project == null)
+                    return NotFound();
+
+                var model = new ProjectViewModel
+                {
+                    Id = project.Id,
+                    Name = project.Name,
+                    Description = project.Description
+                };
+                return View(model);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(ProjectViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
+            try
+            {
+                if (!ModelState.IsValid)
+                    return View(model);
 
-            await _projectService.UpdateProjectAsync(model);
-            return RedirectToAction("Index");
+                await _projectService.UpdateProjectAsync(model);
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(model);
+            }
         }
 
         public async Task<IActionResult> Delete(int id)
         {
-            await _projectService.DeleteProjectAsync(id);
-            return RedirectToAction("Index");
+            try
+            {
+                await _projectService.DeleteProjectAsync(id);
+                return RedirectToAction("Index");
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
     }
 }

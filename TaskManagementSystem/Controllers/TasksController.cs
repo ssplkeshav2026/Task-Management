@@ -25,38 +25,70 @@ namespace TaskManagementSystem.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Index()
         {
-            var tasks = await _taskService.GetAllTasksAsync();
-            return View(tasks);
+            try
+            {
+                var tasks = await _taskService.GetAllTasksAsync();
+                return View(tasks);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [Authorize(Roles = "Member")]
         public async Task<IActionResult> MyTasks()
         {
-            var userId = _userManager.GetUserId(User);
-            var tasks = await _taskService.GetTasksForMemberAsync(userId);
-            return View(tasks);
+            try
+            {
+                var userId = _userManager.GetUserId(User);
+                var tasks = await _taskService.GetTasksForMemberAsync(userId);
+                return View(tasks);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            var model = await LoadTaskDropdowns(new TaskCreateViewModel());
-            return View(model);
+            try
+            {
+                var model = await LoadTaskDropdowns(new TaskCreateViewModel());
+                return View(model);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Create(TaskCreateViewModel model)
         {
-            if (!ModelState.IsValid)
+            try
             {
+                if (!ModelState.IsValid)
+                {
+                    model = await LoadTaskDropdowns(model);
+                    return View(model);
+                }
+
+                await _taskService.CreateTaskAsync(model);
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+
                 model = await LoadTaskDropdowns(model);
+
                 return View(model);
             }
-
-            await _taskService.CreateTaskAsync(model);
-            return RedirectToAction("Index");
         }
 
         [Authorize(Roles = "Admin")]
@@ -64,23 +96,30 @@ namespace TaskManagementSystem.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
-            var task = await _taskService.GetTaskByIdAsync(id);
-
-            if (task == null)
-                return NotFound();
-
-            var model = new TaskCreateViewModel
+            try
             {
-                Id = task.Id,
-                Title = task.Title,
-                Description = task.Description,
-                ProjectId = task.ProjectId,
-                AssignedToUserId = task.AssignedToUserId,
-                Status = task.Status
-            };
+                var task = await _taskService.GetTaskByIdAsync(id);
 
-            model = await LoadTaskDropdowns(model);
-            return View(model);
+                if (task == null)
+                    return NotFound();
+
+                var model = new TaskCreateViewModel
+                {
+                    Id = task.Id,
+                    Title = task.Title,
+                    Description = task.Description,
+                    ProjectId = task.ProjectId,
+                    AssignedToUserId = task.AssignedToUserId,
+                    Status = task.Status
+                };
+
+                model = await LoadTaskDropdowns(model);
+                return View(model);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [Authorize(Roles = "Admin")]
@@ -88,56 +127,88 @@ namespace TaskManagementSystem.Controllers
 
         public async Task<IActionResult> Edit(TaskCreateViewModel model)
         {
-            if (!ModelState.IsValid)
+            try
             {
+                if (!ModelState.IsValid)
+                {
+                    model = await LoadTaskDropdowns(model);
+                    return View(model);
+                }
+
+                await _taskService.UpdateTaskAsync(model);
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+
                 model = await LoadTaskDropdowns(model);
+
                 return View(model);
             }
-
-            await _taskService.UpdateTaskAsync(model);
-            return RedirectToAction("Index");
         }
 
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _taskService.DeleteTaskAsync(id);
-            return RedirectToAction("Index");
+            try
+            {
+                await _taskService.DeleteTaskAsync(id);
+                return RedirectToAction("Index");
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         [Authorize(Roles ="Member")]
         [HttpPost]
         public async Task<IActionResult> UpdateStatus(TaskStatusUpdateViewModel model)
         {
-            var userId = _userManager.GetUserId(User);
+            try
+            {
+                var userId = _userManager.GetUserId(User);
 
-            await _taskService.UpdateTaskStatusAsync(
-                model.TaskId,
-                model.Status,
-                userId
-                );
+                await _taskService.UpdateTaskStatusAsync(
+                    model.TaskId,
+                    model.Status,
+                    userId
+                    );
 
-            return RedirectToAction("Index");
+                return RedirectToAction("Index");
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Error", "Home");
+            }
         }
 
         private async Task<TaskCreateViewModel> LoadTaskDropdowns(TaskCreateViewModel model)
         {
-            var projects=await _projectService.GetAllProjectsAsync();
-            var members = await _userManager.GetUsersInRoleAsync("Member");
-
-            model.Projects = projects.Select(x => new SelectListItem
+            try
             {
-                Text = x.Name,
-                Value = x.Id.ToString()
-            }).ToList();
+                var projects = await _projectService.GetAllProjectsAsync();
+                var members = await _userManager.GetUsersInRoleAsync("Member");
 
-            model.Members = members.Select(x => new SelectListItem
+                model.Projects = projects.Select(x => new SelectListItem
+                {
+                    Text = x.Name,
+                    Value = x.Id.ToString()
+                }).ToList();
+
+                model.Members = members.Select(x => new SelectListItem
+                {
+                    Text = x.FullName + " - " + x.Email,
+                    Value = x.Id
+                }).ToList();
+
+                return model;
+            }
+            catch
             {
-                Text = x.FullName + " - " + x.Email,
-                Value = x.Id
-            }).ToList();
-
-            return model;
+                return model;
+            }
         }
     }
 }
